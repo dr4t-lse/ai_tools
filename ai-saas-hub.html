@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AITools Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07080e;--bg2:#0c0e18;--s:#101420;--s2:#161b2a;--s3:#1d2335;--b:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--b3:rgba(255,255,255,0.22);--text:#eae7de;--muted:#575a6e;--muted2:#9496a8;--solo:#4de0c5;--boost:#e87b4d;--unlim:#b06ef5}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E")}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(110px)}
+.o1{width:500px;height:500px;background:radial-gradient(circle,rgba(77,224,197,.06),transparent 65%);top:-150px;right:-130px}
+.o2{width:400px;height:400px;background:radial-gradient(circle,rgba(176,110,245,.06),transparent 65%);bottom:-80px;left:-120px}
+
+#auth-screen{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{background:var(--s);border:1px solid var(--b2);border-radius:22px;padding:40px 36px;width:100%;max-width:420px;animation:up .6s cubic-bezier(.22,1,.36,1) both}
+.auth-logo{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:28px}
+.auth-logo-box{width:36px;height:36px;border-radius:9px;background:var(--text);display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--bg);font-weight:900;font-family:'Unbounded',sans-serif}
+.auth-logo-name{font-family:'Unbounded',sans-serif;font-size:1.05rem;font-weight:700;letter-spacing:-.5px}
+.auth-logo-name span{color:var(--muted)}
+.auth-title{font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:900;letter-spacing:-.8px;text-align:center;margin-bottom:6px}
+.auth-sub{font-size:.82rem;color:var(--muted2);text-align:center;margin-bottom:28px}
+.auth-social{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.social-btn{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 18px;border-radius:11px;border:1.5px solid var(--b2);background:var(--s2);color:var(--text);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .18s;font-family:'DM Sans',sans-serif;width:100%}
+.social-btn:hover{background:var(--s3);border-color:var(--b3);transform:translateY(-1px)}
+.social-btn svg{width:20px;height:20px;flex-shrink:0}
+.social-btn.apple-btn{background:var(--text);color:var(--bg);border-color:var(--text)}
+.social-btn.apple-btn:hover{background:#d0ccbf}
+.auth-div{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.auth-div-line{flex:1;height:1px;background:var(--b2)}
+.auth-div-txt{font-size:.72rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-input{background:var(--s2);border:1px solid var(--b);border-radius:10px;padding:12px 15px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.87rem;outline:none;width:100%;transition:border-color .2s,box-shadow .2s}
+.auth-input:focus{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.auth-input::placeholder{color:#2a2f45}
+.auth-submit{padding:13px;border-radius:10px;border:none;background:var(--text);color:var(--bg);font-family:'Unbounded',sans-serif;font-size:.74rem;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:2px}
+.auth-submit:hover{opacity:.87}.auth-submit:disabled{opacity:.4;cursor:not-allowed}
+.auth-toggle{text-align:center;font-size:.78rem;color:var(--muted2);margin-top:14px}
+.auth-toggle a{color:var(--solo);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth-error{background:rgba(224,93,77,.1);border:1px solid rgba(224,93,77,.3);border-radius:8px;padding:10px 14px;font-size:.78rem;color:#f08080;display:none}
+.auth-loading{display:none;text-align:center;padding:10px;font-size:.8rem;color:var(--muted2)}
+
+#app{position:relative;z-index:1;min-height:100vh;display:none;flex-direction:column}
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:rgba(7,8,14,.93);backdrop-filter:blur(22px);border-bottom:1px solid var(--b);gap:10px;flex-wrap:wrap}
+.logo{font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo-box{width:28px;height:28px;border-radius:7px;background:var(--text);display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--bg);font-weight:900}
+.nav-r{display:flex;align-items:center;gap:8px}
+.plan-badge{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--b2);border-radius:24px;padding:5px 12px;font-size:.72rem;font-weight:600}
+.pb-dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.pb-solo .pb-dot{background:var(--solo)}.pb-boost .pb-dot{background:var(--boost);animation:pulse 2s infinite}.pb-unlim .pb-dot{background:var(--unlim);animation:pulse 2s infinite}
+.user-btn{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b2);border-radius:24px;padding:5px 12px 5px 5px;cursor:pointer;transition:all .15s}
+.user-btn:hover{background:var(--s3)}
+.user-av{width:26px;height:26px;border-radius:50%;background:var(--unlim);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;flex-shrink:0}
+.user-name{font-size:.75rem;font-weight:600;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-btn{padding:7px 14px;border-radius:8px;border:1px solid var(--b2);background:var(--s2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;transition:all .15s}
+.nav-btn:hover{background:var(--s3)}
+
+#credits-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--s);border-bottom:1px solid var(--b);padding:8px 22px;font-size:.74rem;position:relative;z-index:100}
+.cb-l{display:flex;align-items:center;gap:8px;color:var(--muted2)}
+.cb-pill{font-weight:600;color:var(--text)}
+.cb-track{width:80px;height:3px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
+.cb-fill{height:100%;border-radius:10px;transition:width .5s}
+.cb-r{color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.cb-r:hover{color:var(--text)}
+
+.hero{text-align:center;padding:52px 16px 36px;max-width:600px;margin:0 auto;animation:up .6s cubic-bezier(.22,1,.36,1) both}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:20px;font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);border:1px solid var(--b2);background:var(--s);padding:4px 14px;border-radius:20px}
+.blink{width:5px;height:5px;border-radius:50%;background:var(--muted2);animation:blink 2s infinite}
+h1{font-family:'Unbounded',sans-serif;font-size:clamp(1.5rem,4vw,2.6rem);font-weight:900;line-height:1.1;letter-spacing:-1px;margin-bottom:12px}
+h1 em{font-style:italic;color:var(--muted2)}
+.hero-sub{font-size:.9rem;color:var(--muted2);font-weight:300;max-width:400px;margin:0 auto 22px}
+.hero-free{display:inline-flex;align-items:center;gap:7px;font-size:.75rem;color:var(--muted2);border:1px dashed var(--b2);border-radius:7px;padding:6px 14px}
+.hero-free strong{color:var(--text)}
+
+.filter-bar{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:0 16px 22px;position:relative;z-index:1}
+.fb{padding:6px 16px;border-radius:24px;border:1.5px solid var(--b);background:var(--s);color:var(--muted2);font-size:.74rem;font-weight:600;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.fb:hover{border-color:var(--b2);color:var(--text)}.fb.on{border-color:var(--b3);background:var(--s2);color:var(--text)}
+
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-width:980px;margin:0 auto;padding:0 16px 80px;position:relative;z-index:1}
+.tool-card{background:var(--s);border:1px solid var(--b);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+.tool-card:hover{transform:translateY(-3px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.tc-stripe{height:3px}.tc-body{padding:18px;flex:1;display:flex;flex-direction:column}
+.tc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.tc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;border:1px solid var(--b2)}
+.tc-lock{font-size:.63rem;padding:2px 8px;border-radius:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--b)}
+.tc-lock.ok{color:#6de896;background:rgba(109,232,150,.08);border-color:rgba(109,232,150,.2)}
+.tc-name{font-family:'Unbounded',sans-serif;font-size:.76rem;font-weight:700;letter-spacing:-.3px;margin-bottom:5px}
+.tc-desc{font-size:.76rem;color:var(--muted2);line-height:1.5;font-weight:300;flex:1;margin-bottom:14px}
+.tc-meta{display:flex;align-items:center;justify-content:space-between}
+.tc-cat{font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.05);color:var(--muted2)}
+.tc-arr{font-size:.8rem;color:var(--muted);transition:all .2s}
+.tool-card:hover .tc-arr{color:var(--text);transform:translateX(3px)}
+
+.overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);display:none;align-items:flex-end;justify-content:center}
+.overlay.open{display:flex;animation:fadeIn .18s ease both}
+.tool-modal{background:var(--bg2);border:1px solid var(--b2);border-radius:20px 20px 0 0;width:100%;max-width:680px;max-height:92vh;overflow-y:auto;padding:26px 22px 40px;animation:slideUp .3s cubic-bezier(.22,1,.36,1) both}
+.pricing-modal{background:var(--bg2);border:1px solid var(--b2);border-radius:20px 20px 0 0;width:100%;max-width:860px;max-height:94vh;overflow-y:auto;padding:30px 24px 46px;animation:slideUp .3s cubic-bezier(.22,1,.36,1) both}
+.user-modal{background:var(--bg2);border:1px solid var(--b2);border-radius:20px 20px 0 0;width:100%;max-width:380px;padding:28px 22px 34px;animation:slideUp .3s cubic-bezier(.22,1,.36,1) both}
+.mhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.mtg{display:flex;align-items:center;gap:12px}
+.m-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;border:1px solid var(--b2);flex-shrink:0}
+.m-name{font-family:'Unbounded',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:-.3px}
+.m-sub{font-size:.72rem;color:var(--muted2);margin-top:2px}
+.x-btn{width:34px;height:34px;border-radius:50%;background:var(--s2);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted2);font-size:.95rem;transition:all .15s;flex-shrink:0}
+.x-btn:hover{background:var(--s3);color:var(--text)}
+
+.phd-title{font-family:'Unbounded',sans-serif;font-size:1.2rem;font-weight:900;letter-spacing:-.6px}
+.p-sub{font-size:.83rem;color:var(--muted2);margin:6px 0 26px}
+.plans-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+@media(max-width:580px){.plans-g{grid-template-columns:1fr}}
+.pc{background:var(--s);border:1.5px solid var(--b);border-radius:16px;padding:22px 18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.pc:hover{transform:translateY(-2px)}
+.pc.pop{border-color:var(--boost);box-shadow:0 0 0 1px var(--boost)}
+.pc.pop::before{content:'TOP';position:absolute;top:12px;right:12px;font-size:.55rem;font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:8px;background:rgba(232,123,77,.15);color:var(--boost);border:1px solid rgba(232,123,77,.3)}
+.pi{font-size:1.4rem;margin-bottom:12px}.pname{font-family:'Unbounded',sans-serif;font-size:.78rem;font-weight:700;margin-bottom:5px}
+.pprice{font-family:'Unbounded',sans-serif;font-size:1.6rem;font-weight:900;letter-spacing:-1px;line-height:1;margin-bottom:3px}
+.pprice sup{font-size:.8rem;font-weight:600;vertical-align:super;margin-right:1px}
+.pperiod{font-size:.68rem;color:var(--muted2);margin-bottom:14px}
+.pfeats{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.pfeat{display:flex;align-items:flex-start;gap:7px;font-size:.76rem;color:var(--muted2)}
+.pfi{width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;margin-top:1px}
+.pcta{width:100%;padding:10px;border-radius:9px;border:none;font-family:'Unbounded',sans-serif;font-size:.68rem;font-weight:700;cursor:pointer;transition:all .15s}
+.ps .pprice{color:var(--solo)}.ps .pfi{background:rgba(77,224,197,.15);color:var(--solo)}.ps .pcta{background:var(--solo);color:var(--bg)}.ps.sel{border-color:var(--solo);box-shadow:0 0 0 1px var(--solo)}
+.pb2 .pprice{color:var(--boost)}.pb2 .pfi{background:rgba(232,123,77,.15);color:var(--boost)}.pb2 .pcta{background:var(--boost);color:var(--bg)}.pb2.sel{border-color:var(--boost);box-shadow:0 0 0 1px var(--boost)}
+.pu .pprice{color:var(--unlim)}.pu .pfi{background:rgba(176,110,245,.15);color:var(--unlim)}.pu .pcta{background:var(--unlim);color:#fff}.pu.sel{border-color:var(--unlim);box-shadow:0 0 0 1px var(--unlim)}
+#solo-picker{display:none;margin-bottom:20px}
+.sp-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:7px}
+.sp-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;background:var(--s2);border:1.5px solid var(--b);cursor:pointer;transition:all .15s;font-size:.76rem;font-weight:500;color:var(--muted2)}
+.sp-item:hover{border-color:var(--b2);color:var(--text)}.sp-item.on{border-color:var(--solo);background:rgba(77,224,197,.08);color:var(--text)}
+.confirm-btn{width:100%;padding:14px;border-radius:10px;border:none;font-family:'Unbounded',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;background:var(--text);color:var(--bg);transition:opacity .2s}
+.confirm-btn:hover{opacity:.87}.confirm-btn:disabled{opacity:.3;cursor:not-allowed}
+.p-note{text-align:center;font-size:.68rem;color:var(--muted);margin-top:8px}
+
+.user-info{display:flex;align-items:center;gap:14px;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.user-big-av{width:52px;height:52px;border-radius:50%;background:var(--unlim);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:#fff;flex-shrink:0}
+.user-info-name{font-family:'Unbounded',sans-serif;font-size:.88rem;font-weight:700}
+.user-info-email{font-size:.75rem;color:var(--muted2);margin-top:3px}
+.user-plan-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--b)}
+.user-plan-label{font-size:.78rem;color:var(--muted2)}.user-plan-val{font-size:.78rem;font-weight:600}
+.logout-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:12px;border-radius:10px;border:1px solid rgba(224,93,77,.3);background:rgba(224,93,77,.08);color:#e85d5d;font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s}
+.logout-btn:hover{background:rgba(224,93,77,.15)}
+
+.form-stack{display:flex;flex-direction:column;gap:13px}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],textarea{background:var(--s2);border:1px solid var(--b);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;outline:none;width:100%;resize:none;transition:border-color .2s,box-shadow .2s}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,textarea:focus{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+input::placeholder,textarea::placeholder{color:#2a2f45}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:460px){.g2{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 13px;border-radius:24px;border:1.5px solid var(--b2);background:var(--s2);color:var(--muted2);font-size:.75rem;font-weight:500;cursor:pointer;transition:all .15s;user-select:none}
+.chip:hover{border-color:var(--b3);color:var(--text)}.chip.on{border-color:rgba(255,255,255,.35);background:var(--s3);color:var(--text)}
+.gen-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:10px;font-family:'Unbounded',sans-serif;font-size:.74rem;font-weight:700;border:none;cursor:pointer;margin-top:3px;color:var(--bg);transition:opacity .2s,transform .15s}
+.gen-btn:hover{opacity:.85;transform:translateY(-1px)}.gen-btn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.result-wrap{margin-top:16px;display:none}
+.result-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border-radius:9px 9px 0 0;background:var(--s);border:1px solid var(--b2);border-bottom:none}
+.res-status{display:flex;align-items:center;gap:6px;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2)}
+.res-dot{width:5px;height:5px;border-radius:50%}
+.res-acts{display:flex;gap:6px}
+.ico-btn{width:28px;height:28px;border-radius:7px;background:var(--s2);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.78rem;transition:all .15s}
+.ico-btn:hover{background:var(--s3)}
+.result-body{background:var(--s2);border:1px solid var(--b2);border-top:none;border-radius:0 0 9px 9px;padding:16px 18px;font-size:.85rem;line-height:1.85;color:var(--muted2);min-height:60px;white-space:pre-wrap}
+.paywall{margin-top:16px;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent);border:1px solid var(--b2);border-radius:12px;padding:24px 20px;text-align:center;display:none}
+.pw-icon{font-size:1.8rem;margin-bottom:10px}
+.paywall h3{font-family:'Unbounded',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:7px}
+.paywall p{font-size:.78rem;color:var(--muted2);margin-bottom:18px;max-width:320px;margin-left:auto;margin-right:auto;line-height:1.6}
+.pw-plans{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.pwp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 18px;border-radius:9px;border:1.5px solid var(--b2);background:var(--s2);cursor:pointer;transition:all .15s}
+.pwp:hover{transform:translateY(-2px)}
+.pwp-name{font-family:'Unbounded',sans-serif;font-size:.68rem;font-weight:700}.pwp-price{font-size:.72rem;color:var(--muted2)}
+.pw-s{border-color:rgba(77,224,197,.3)}.pw-s .pwp-name{color:var(--solo)}
+.pw-b{border-color:rgba(232,123,77,.3)}.pw-b .pwp-name{color:var(--boost)}
+.pw-u{border-color:rgba(176,110,245,.3)}.pw-u .pwp-name{color:var(--unlim)}
+.loading{display:flex;align-items:center;gap:9px;font-size:.8rem;color:var(--muted2)}
+.dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;animation:dotB 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(50px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes dotB{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:4px}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo"><div class="auth-logo-box">AI</div><div class="auth-logo-name">AITools<span>Hub</span></div></div>
+    <div class="auth-title" id="auth-title">Connexion</div>
+    <p class="auth-sub" id="auth-sub">Accède à tes 10 outils IA</p>
+    <div class="auth-social">
+      <button class="social-btn" onclick="signInGoogle()">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continuer avec Google
+      </button>
+      <button class="social-btn apple-btn" onclick="signInApple()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.38.07 2.33.74 3.14.8 1.2-.24 2.35-.93 3.61-.84 1.55.12 2.72.7 3.48 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.39-1.32 2.76-2.71 3.99zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        Continuer avec Apple
+      </button>
+    </div>
+    <div class="auth-div"><div class="auth-div-line"></div><span class="auth-div-txt">ou par email</span><div class="auth-div-line"></div></div>
+    <div class="auth-form">
+      <div id="name-field" style="display:none"><input class="auth-input" type="text" id="auth-name" placeholder="Ton prénom"></div>
+      <input class="auth-input" type="email" id="auth-email" placeholder="ton@email.com">
+      <input class="auth-input" type="password" id="auth-password" placeholder="Mot de passe (min. 6 caractères)">
+      <div class="auth-error" id="auth-error"></div>
+      <div class="auth-loading" id="auth-loading">⏳ Connexion en cours…</div>
+      <button class="auth-submit" id="auth-submit" onclick="signInEmail()">Se connecter</button>
+    </div>
+    <div class="auth-toggle" id="auth-toggle">Pas encore de compte ? <a onclick="toggleAuthMode()">Créer un compte</a></div>
+  </div>
+</div>
+
+<div id="app">
+  <nav>
+    <div class="logo"><div class="logo-box">AI</div><span>AITools<span style="color:var(--muted)">Hub</span></span></div>
+    <div class="nav-r">
+      <div class="plan-badge" id="plan-badge"><div class="pb-dot"></div><span id="pb-text">Plan gratuit</span></div>
+      <button class="nav-btn" onclick="openPricing()">⚡ Plans</button>
+      <div class="user-btn" onclick="openUserModal()"><div class="user-av" id="user-av">?</div><span class="user-name" id="user-display-name">Compte</span></div>
+    </div>
+  </nav>
+  <div id="credits-bar">
+    <div class="cb-l"><span id="cb-label">Crédits gratuits</span><div class="cb-pill"><span id="cb-count">3</span><span id="cb-max"> / 3</span></div><div class="cb-track"><div class="cb-fill" id="cb-fill" style="width:100%;background:var(--solo)"></div></div></div>
+    <span class="cb-r" onclick="openPricing()">Passer premium →</span>
+  </div>
+  <div class="hero">
+    <div class="eyebrow"><span class="blink"></span><span>10 outils IA · 3 plans · Gratuit pour commencer</span></div>
+    <h1>Des outils <em>qui bossent</em><br>pendant que tu dors</h1>
+    <p class="hero-sub">Email, contenu, code, SEO, business — tout au même endroit.</p>
+    <div class="hero-free"><strong>3 générations gratuites</strong>&nbsp;— aucune CB requise</div>
+  </div>
+  <div class="filter-bar">
+    <button class="fb on" onclick="filterTools(this,'all')">Tous (10)</button>
+    <button class="fb" onclick="filterTools(this,'contenu')">📢 Contenu</button>
+    <button class="fb" onclick="filterTools(this,'business')">💼 Business</button>
+    <button class="fb" onclick="filterTools(this,'tech')">🧠 Tech</button>
+    <button class="fb" onclick="filterTools(this,'ecom')">🛍️ E-com</button>
+  </div>
+  <div class="tool-grid" id="tool-grid"></div>
+</div>
+
+<div class="overlay" id="tool-overlay" onclick="closeBg(event,'tool-overlay')">
+  <div class="tool-modal">
+    <div class="mhd"><div class="mtg"><div class="m-ico" id="m-ico"></div><div><div class="m-name" id="m-name"></div><div class="m-sub" id="m-sub"></div></div></div><div class="x-btn" onclick="closeOv('tool-overlay')">✕</div></div>
+    <div id="m-content"></div>
+  </div>
+</div>
+
+<div class="overlay" id="pricing-overlay" onclick="closeBg(event,'pricing-overlay')">
+  <div class="pricing-modal">
+    <div class="mhd"><div><div class="phd-title">Choisir un plan</div><p class="p-sub">Commence gratuit, passe premium quand tu veux.</p></div><div class="x-btn" onclick="closeOv('pricing-overlay')">✕</div></div>
+    <div class="plans-g">
+      <div class="pc ps" id="pc-s" onclick="selPlan('solo')">
+        <div class="pi">🎯</div><div class="pname">Solo</div><div class="pprice"><sup>€</sup>4</div><div class="pperiod">par mois</div>
+        <div class="pfeats"><div class="pfeat"><div class="pfi">✓</div><span>1 outil au choix</span></div><div class="pfeat"><div class="pfi">✓</div><span>Illimité sur cet outil</span></div><div class="pfeat"><div class="pfi">✓</div><span>Sans filigrane</span></div></div>
+        <button class="pcta">Choisir Solo</button>
+      </div>
+      <div class="pc pb2 pop" id="pc-b" onclick="selPlan('boost')">
+        <div class="pi">⚡</div><div class="pname">Boost</div><div class="pprice"><sup>€</sup>12</div><div class="pperiod">par mois</div>
+        <div class="pfeats"><div class="pfeat"><div class="pfi">✓</div><span><strong style="color:var(--text)">Tous</strong> les 10 outils</span></div><div class="pfeat"><div class="pfi">✓</div><span><strong style="color:var(--text)">100 crédits</strong> / mois</span></div><div class="pfeat"><div class="pfi">✓</div><span>Historique des générations</span></div></div>
+        <button class="pcta">Choisir Boost</button>
+      </div>
+      <div class="pc pu" id="pc-u" onclick="selPlan('unlimited')">
+        <div class="pi">∞</div><div class="pname">Unlimited</div><div class="pprice"><sup>€</sup>24</div><div class="pperiod">par mois</div>
+        <div class="pfeats"><div class="pfeat"><div class="pfi">✓</div><span>Tous les outils</span></div><div class="pfeat"><div class="pfi">✓</div><span><strong style="color:var(--text)">Vraiment illimité</strong></span></div><div class="pfeat"><div class="pfi">✓</div><span>Nouveaux outils en avant-première</span></div></div>
+        <button class="pcta">Choisir Unlimited</button>
+      </div>
+    </div>
+    <div id="solo-picker"><div class="sp-title">Quel outil veux-tu débloquer ?</div><div class="sp-grid" id="sp-grid"></div></div>
+    <button class="confirm-btn" id="confirm-btn" onclick="confirmPlan()" disabled>Activer le plan</button>
+    <div class="p-note" id="stripe-note">💳 Remplace les liens Stripe dans STRIPE_LINKS en haut du script</div>
+  </div>
+</div>
+
+<div class="overlay" id="user-overlay" onclick="closeBg(event,'user-overlay')">
+  <div class="user-modal">
+    <div class="mhd"><div style="font-family:'Unbounded',sans-serif;font-size:.9rem;font-weight:700">Mon compte</div><div class="x-btn" onclick="closeOv('user-overlay')">✕</div></div>
+    <div class="user-info"><div class="user-big-av" id="modal-av">?</div><div><div class="user-info-name" id="modal-name">—</div><div class="user-info-email" id="modal-email">—</div></div></div>
+    <div class="user-plan-row"><span class="user-plan-label">Plan actuel</span><span class="user-plan-val" id="modal-plan">Gratuit</span></div>
+    <div class="user-plan-row"><span class="user-plan-label">Crédits restants</span><span class="user-plan-val" id="modal-credits">3</span></div>
+    <button class="logout-btn" onclick="doSignOut()">↩ Se déconnecter</button>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getAuth, signInWithPopup, GoogleAuthProvider, OAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut as fbSignOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBhM1Ju9CZMPPFQPQz6WJr1Q3vE5o8CiwU",
+  authDomain: "ai-tools-50dca.firebaseapp.com",
+  projectId: "ai-tools-50dca",
+  storageBucket: "ai-tools-50dca.firebasestorage.app",
+  messagingSenderId: "162474165862",
+  appId: "1:162474165862:web:dde8e623e24e17ab458fa7"
+};
+
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+const appleProvider = new OAuthProvider('apple.com');
+appleProvider.addScope('email'); appleProvider.addScope('name');
+
+onAuthStateChanged(auth, user => { if(user) showApp(user); else showAuthScreen(); });
+
+window.signInGoogle = async () => {
+  try { const r = await signInWithPopup(auth, googleProvider); showApp(r.user); }
+  catch(e) { showErr(friendly(e.code, e.message)); }
+};
+window.signInApple = async () => {
+  try { const r = await signInWithPopup(auth, appleProvider); showApp(r.user); }
+  catch(e) { showErr(friendly(e.code, e.message)); }
+};
+
+let isReg = false;
+window.toggleAuthMode = () => {
+  isReg = !isReg;
+  document.getElementById('auth-title').textContent = isReg ? 'Créer un compte' : 'Connexion';
+  document.getElementById('auth-sub').textContent = isReg ? 'Rejoins AITools Hub' : 'Accède à tes 10 outils IA';
+  document.getElementById('auth-submit').textContent = isReg ? 'Créer mon compte' : 'Se connecter';
+  document.getElementById('auth-toggle').innerHTML = isReg ? 'Déjà un compte ? <a onclick="toggleAuthMode()">Se connecter</a>' : 'Pas encore de compte ? <a onclick="toggleAuthMode()">Créer un compte</a>';
+  document.getElementById('name-field').style.display = isReg ? 'block' : 'none';
+  clearErr();
+};
+
+window.signInEmail = async () => {
+  const email = document.getElementById('auth-email').value.trim();
+  const pass = document.getElementById('auth-password').value;
+  const name = document.getElementById('auth-name').value.trim();
+  if(!email || !pass) { showErr('Remplis tous les champs.'); return; }
+  const btn = document.getElementById('auth-submit');
+  btn.disabled = true;
+  document.getElementById('auth-loading').style.display = 'block';
+  try {
+    let r;
+    if(isReg) { r = await createUserWithEmailAndPassword(auth, email, pass); if(name) await updateProfile(r.user, { displayName: name }); }
+    else { r = await signInWithEmailAndPassword(auth, email, pass); }
+    showApp(r.user);
+  } catch(e) { showErr(friendly(e.code, e.message)); }
+  btn.disabled = false;
+  document.getElementById('auth-loading').style.display = 'none';
+};
+
+window.doSignOut = async () => { await fbSignOut(auth); closeOv('user-overlay'); showAuthScreen(); };
+
+function friendly(code, fb) {
+  return ({'auth/user-not-found':'Aucun compte avec cet email.','auth/wrong-password':'Mot de passe incorrect.','auth/email-already-in-use':'Email déjà utilisé.','auth/weak-password':'Mot de passe trop court (min. 6 car).','auth/invalid-email':'Email invalide.','auth/invalid-credential':'Email ou mot de passe incorrect.'}[code]) || fb;
+}
+function showApp(user) {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  const init = (user.displayName || user.email || '?')[0].toUpperCase();
+  document.getElementById('user-av').textContent = init;
+  document.getElementById('user-display-name').textContent = user.displayName || user.email.split('@')[0];
+  document.getElementById('modal-av').textContent = init;
+  document.getElementById('modal-name').textContent = user.displayName || 'Utilisateur';
+  document.getElementById('modal-email').textContent = user.email || '';
+  renderAll();
+}
+function showAuthScreen() { document.getElementById('auth-screen').style.display='flex'; document.getElementById('app').style.display='none'; }
+function showErr(msg) { const e=document.getElementById('auth-error'); e.textContent=msg; e.style.display='block'; }
+function clearErr() { document.getElementById('auth-error').style.display='none'; }
+document.getElementById('auth-password').addEventListener('keydown', e => { if(e.key==='Enter') window.signInEmail(); });
+</script>
+
+<script>
+// ══════════════════════════════════════════
+//  💳 STRIPE — Remplace les 3 liens ici
+//  dashboard.stripe.com → Payment Links → Créer
+//  Type : Abonnement récurrent
+// ══════════════════════════════════════════
+const STRIPE_LINKS = {
+  solo:      'https://buy.stripe.com/REMPLACE_LIEN_SOLO',
+  boost:     'https://buy.stripe.com/REMPLACE_LIEN_BOOST',
+  unlimited: 'https://buy.stripe.com/REMPLACE_LIEN_UNLIMITED'
+};
+
+let state = {
+  plan: localStorage.getItem('aih_plan') || 'free',
+  soloTool: parseInt(localStorage.getItem('aih_solo_tool')) || null,
+  credits: parseInt(localStorage.getItem('aih_credits') ?? '3'),
+  boostMax: 100
+};
+let selPlanVal = null, selSoloTool = null;
+function save() { localStorage.setItem('aih_plan',state.plan); localStorage.setItem('aih_credits',state.credits); if(state.soloTool) localStorage.setItem('aih_solo_tool',state.soloTool); }
+
+// ══ API — appelle uniquement le serveur local Groq, aucune clé dans le HTML ══
+async function callAI(prompt, btn, rw, pw, toolId) {
+  if(!canGenerate(toolId)) { pw.style.display='block'; rw.wrap.style.display='none'; return; }
+  btn.disabled = true;
+  const orig = btn.textContent;
+  btn.innerHTML = `<span class="loading"><span class="dots"><span></span><span></span><span></span></span>Génération en cours…</span>`;
+  rw.wrap.style.display='none'; pw.style.display='none';
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    if(!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e?.error||`Erreur ${res.status}`); }
+    const data = await res.json();
+    const text = data?.text || '⚠️ Réponse vide.';
+    consumeCredit();
+    rw.body.textContent=''; rw.wrap.style.display='block';
+    btn._lastPrompt=prompt; btn._rw=rw; btn._pw=pw; btn._toolId=toolId;
+    let i=0; const iv=setInterval(()=>{ rw.body.textContent+=text[i]||''; i++; if(i>=text.length) clearInterval(iv); },7);
+  } catch(e) {
+    rw.body.textContent='⚠️ Erreur : '+e.message+'\n\nVérifie que node server.js tourne dans CMD.';
+    rw.wrap.style.display='block';
+  }
+  btn.disabled=false; btn.textContent=orig;
+}
+
+const TOOLS = [
+  {id:1,icon:'✉️',cat:'business',color:'#4de0c5',colorD:'rgba(77,224,197,.1)',name:'Email Rewriter',desc:'Transforme n\'importe quel brouillon en email pro, persuasif ou détendu.',tagline:'Emails qui obtiennent des réponses',build:buildEmailRewriter},
+  {id:2,icon:'🎬',cat:'contenu',color:'#e87b4d',colorD:'rgba(232,123,77,.1)',name:'Caption Factory',desc:'Génère des captions virales pour TikTok, Instagram et LinkedIn en 10 secondes.',tagline:'Plus d\'engagement, moins d\'effort',build:buildCaptionFactory},
+  {id:3,icon:'🧠',cat:'tech',color:'#8b6cf7',colorD:'rgba(139,108,247,.1)',name:'Code Explainer',desc:'Colle ton code : explication claire, détection de bugs, pistes d\'optimisation.',tagline:'Comprends et améliore ton code',build:buildCodeExplainer},
+  {id:4,icon:'🛍️',cat:'ecom',color:'#e0c44d',colorD:'rgba(224,196,77,.1)',name:'Product Copywriter',desc:'Fiches produit qui convertissent pour Shopify, Etsy ou Amazon.',tagline:'Vends plus avec les bons mots',build:buildProductCopywriter},
+  {id:5,icon:'👤',cat:'contenu',color:'#4d8be0',colorD:'rgba(77,139,224,.1)',name:'Bio Generator',desc:'Crée une bio percutante pour LinkedIn, Twitter, Instagram ou ton site perso.',tagline:'Ta première impression, parfaite',build:buildBioGenerator},
+  {id:6,icon:'🎥',cat:'contenu',color:'#e04d4d',colorD:'rgba(224,77,77,.1)',name:'YouTube Script',desc:'Génère un script complet pour YouTube — hook accrocheur, développement, outro.',tagline:'Des vidéos qui retiennent l\'attention',build:buildYoutubeScript},
+  {id:7,icon:'📄',cat:'business',color:'#4dccb5',colorD:'rgba(77,204,181,.1)',name:'CV Bullet Points',desc:'Transforme tes expériences brutes en bullet points CV percutants.',tagline:'Un CV qui se démarque',build:buildCVBullets},
+  {id:8,icon:'💡',cat:'business',color:'#f0a034',colorD:'rgba(240,160,52,.1)',name:'Business Names',desc:'Génère 10 noms de marque mémorables avec analyse et disponibilité .com.',tagline:'Trouve le nom parfait',build:buildBusinessNames},
+  {id:9,icon:'📢',cat:'ecom',color:'#34c9e8',colorD:'rgba(52,201,232,.1)',name:'Ad Copy Generator',desc:'Accroches pub percutantes pour Facebook Ads, Google Ads ou TikTok Ads.',tagline:'Des pubs qui convertissent',build:buildAdCopy},
+  {id:10,icon:'📝',cat:'tech',color:'#a3e84d',colorD:'rgba(163,232,77,.1)',name:'Meeting Summarizer',desc:'Colle tes notes de réunion — compte-rendu structuré + actions à faire.',tagline:'Zéro réunion oubliée',build:buildMeetingSummarizer}
+];
+
+function renderAll(){renderBadge();renderCreditsBar();renderGrid('all');updateUserModal();}
+function updateUserModal(){const n={free:'Gratuit',solo:'Solo',boost:'Boost',unlimited:'Unlimited'};document.getElementById('modal-plan').textContent=n[state.plan]||'Gratuit';document.getElementById('modal-credits').textContent=state.plan==='unlimited'?'∞':state.plan==='solo'?'Illimité':state.credits;}
+function renderBadge(){const badge=document.getElementById('plan-badge'),text=document.getElementById('pb-text');badge.className='plan-badge';if(state.plan==='free'){text.textContent='Plan gratuit';}else if(state.plan==='solo'){badge.classList.add('pb-solo');const t=TOOLS.find(x=>x.id===state.soloTool);text.textContent=`Solo · ${t?t.icon:''} ${t?t.name:''}`;}else if(state.plan==='boost'){badge.classList.add('pb-boost');text.textContent=`Boost · ${state.credits} crédits`;}else if(state.plan==='unlimited'){badge.classList.add('pb-unlim');text.textContent='Unlimited ∞';}}
+function renderCreditsBar(){const bar=document.getElementById('credits-bar');if(state.plan==='unlimited'){bar.style.display='none';return;}bar.style.display='flex';const count=document.getElementById('cb-count'),maxEl=document.getElementById('cb-max'),label=document.getElementById('cb-label'),fill=document.getElementById('cb-fill'),right=bar.querySelector('.cb-r');if(state.plan==='free'){count.textContent=state.credits;maxEl.textContent='/ 3';label.textContent='Crédits gratuits';fill.style.width=(state.credits/3*100)+'%';fill.style.background=state.credits<=1?'var(--boost)':'var(--solo)';right.textContent='Passer premium →';}else if(state.plan==='solo'){label.textContent='Solo · Illimité sur';count.textContent=TOOLS.find(x=>x.id===state.soloTool)?.icon||'?';maxEl.textContent='';fill.style.width='100%';fill.style.background='var(--solo)';right.textContent='Gérer mon plan →';}else if(state.plan==='boost'){count.textContent=state.credits;maxEl.textContent='/ '+state.boostMax;label.textContent='Crédits Boost';fill.style.width=(state.credits/state.boostMax*100)+'%';fill.style.background=state.credits<=10?'var(--boost)':'var(--unlim)';right.textContent='Passer Unlimited →';}}
+function renderGrid(cat){const grid=document.getElementById('tool-grid');grid.innerHTML='';TOOLS.filter(t=>cat==='all'||t.cat===cat).forEach((tool,i)=>{const unlocked=isUnlocked(tool.id);const card=document.createElement('div');card.className='tool-card';card.style.cssText=`animation:up .45s ${i*.04}s ease both`;card.innerHTML=`<div class="tc-stripe" style="background:linear-gradient(90deg,${tool.color},transparent)"></div><div class="tc-body"><div class="tc-top"><div class="tc-icon" style="background:${tool.colorD};border-color:${tool.color}44">${tool.icon}</div><span class="tc-lock ${unlocked?'ok':''}">${unlocked?'✓ Actif':'🔒 Payant'}</span></div><div class="tc-name">${tool.name}</div><div class="tc-desc">${tool.desc}</div><div class="tc-meta"><span class="tc-cat">${{contenu:'📢 Contenu',business:'💼 Business',tech:'🧠 Tech',ecom:'🛍️ E-com'}[tool.cat]}</span><span class="tc-arr">→</span></div></div>`;card.onclick=()=>openTool(tool.id);grid.appendChild(card);});}
+function filterTools(btn,cat){document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderGrid(cat);}
+function isUnlocked(id){if(state.plan==='boost'||state.plan==='unlimited')return true;if(state.plan==='solo')return state.soloTool===id;return false;}
+function canGenerate(id){if(state.plan==='unlimited')return true;if(state.plan==='solo'&&state.soloTool===id)return true;if((state.plan==='boost'||state.plan==='free')&&state.credits>0)return true;return false;}
+function consumeCredit(){if(state.plan==='unlimited'||state.plan==='solo')return;state.credits=Math.max(0,state.credits-1);save();renderCreditsBar();renderBadge();updateUserModal();}
+function openTool(id){const tool=TOOLS.find(t=>t.id===id);const ico=document.getElementById('m-ico');ico.textContent=tool.icon;ico.style.cssText=`background:${tool.colorD};border-color:${tool.color}44`;document.getElementById('m-name').textContent=tool.name;document.getElementById('m-sub').textContent=tool.tagline;const content=document.getElementById('m-content');content.innerHTML='';content.appendChild(tool.build(tool));document.getElementById('tool-overlay').classList.add('open');document.body.style.overflow='hidden';}
+function openUserModal(){document.getElementById('user-overlay').classList.add('open');document.body.style.overflow='hidden';}
+function mkField(lbl,type,ph,rows){const wrap=document.createElement('div');wrap.className='field';const l=document.createElement('label');l.textContent=lbl;wrap.appendChild(l);let el;if(type==='textarea'){el=document.createElement('textarea');el.rows=rows||3;}else{el=document.createElement('input');el.type='text';}el.placeholder=ph||'';wrap.appendChild(el);return{wrap,el};}
+function mkChips(lbl,items,cb){let sel=items[0];const wrap=document.createElement('div');wrap.className='field';const l=document.createElement('label');l.textContent=lbl;wrap.appendChild(l);const chips=document.createElement('div');chips.className='chips';items.forEach(item=>{const c=document.createElement('span');c.className='chip'+(item===sel?' on':'');c.textContent=item;c.onclick=()=>{chips.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');sel=item;cb(item);};chips.appendChild(c);});wrap.appendChild(chips);return{wrap,getValue:()=>sel};}
+function mkGenBtn(tool){const btn=document.createElement('button');btn.className='gen-btn';btn.style.background=tool.color;btn.textContent='Générer ✦';return btn;}
+function mkResult(tool){const wrap=document.createElement('div');wrap.className='result-wrap';wrap.innerHTML=`<div class="result-hd"><div class="res-status"><div class="res-dot" style="background:${tool.color}"></div><span>Résultat</span></div><div class="res-acts"><div class="ico-btn" onclick="copyRes(this)">📋</div><div class="ico-btn" onclick="regenRes(this)">🔄</div></div></div><div class="result-body"></div>`;return{wrap,body:wrap.querySelector('.result-body')};}
+function mkPaywall(){const pw=document.createElement('div');pw.className='paywall';pw.innerHTML=`<div class="pw-icon">🔒</div><h3>Crédits épuisés</h3><p>Tu as utilisé tous tes crédits gratuits. Passe premium pour continuer.</p><div class="pw-plans"><div class="pwp pw-s" onclick="closeOv('tool-overlay');openPricing()"><span class="pwp-name">Solo</span><span class="pwp-price">€4/mois</span></div><div class="pwp pw-b" onclick="closeOv('tool-overlay');openPricing()"><span class="pwp-name">Boost</span><span class="pwp-price">€12/mois</span></div><div class="pwp pw-u" onclick="closeOv('tool-overlay');openPricing()"><span class="pwp-name">Unlimited</span><span class="pwp-price">€24/mois</span></div></div>`;return pw;}
+
+function buildEmailRewriter(t){let tone='Professionnel',eLang='Français';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Ton email brouillon','textarea','Colle ton email ici…',4);w.appendChild(f1.wrap);const c1=mkChips('Ton',['Professionnel','Persuasif','Détendu','Urgent','Bienveillant'],v=>tone=v);w.appendChild(c1.wrap);const c2=mkChips('Langue',['Français','English','Español','Deutsch'],v=>eLang=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Expert communication. Réécris cet email en style "${tone}" en ${eLang}. Clair, impactant. Donne uniquement l'email réécrit.\n\n${f1.el.value.trim()}`,btn,rw,pw,t.id);return w;}
+function buildCaptionFactory(t){let pl='TikTok',gl='Engagement';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Décris ton contenu','textarea','Ex: vidéo de moi qui cuisine…',3);w.appendChild(f1.wrap);const c1=mkChips('Plateforme',['TikTok','Instagram','LinkedIn','Twitter/X','YouTube Shorts'],v=>pl=v);w.appendChild(c1.wrap);const c2=mkChips('Objectif',['Engagement','Abonnés','Vente','Informer','Divertir'],v=>gl=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Expert social media. 3 captions pour ${pl}, objectif ${gl}. Contenu: ${f1.el.value.trim()}. Emojis, hashtags, CTA. Sépare par ---`,btn,rw,pw,t.id);return w;}
+function buildCodeExplainer(t){let cl='JavaScript',md='Tout faire';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Colle ton code','textarea','// paste here…',7);w.appendChild(f1.wrap);f1.el.style.fontFamily='monospace';const c1=mkChips('Langage',['JavaScript','Python','TypeScript','PHP','Rust','Go','CSS','SQL'],v=>cl=v);w.appendChild(c1.wrap);const c2=mkChips('Mode',['Expliquer','Débugger','Optimiser','Tout faire'],v=>md=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Dev senior. Mode "${md}" | ${cl}.\n\`\`\`${cl.toLowerCase()}\n${f1.el.value.trim()}\n\`\`\``,btn,rw,pw,t.id);return w;}
+function buildProductCopywriter(t){let pl='Shopify',tn='Lifestyle';const w=document.createElement('div');w.className='form-stack';const g=document.createElement('div');g.className='g2';const f1=mkField('Nom du produit','input','Ex: Lampe LED réglable…');g.appendChild(f1.wrap);const f2=mkField('Description courte','input','Caractéristiques…');g.appendChild(f2.wrap);w.appendChild(g);const c1=mkChips('Plateforme',['Shopify','Amazon','Etsy','Site perso','Vinted'],v=>pl=v);w.appendChild(c1.wrap);const c2=mkChips('Ton',['Haut de gamme','Accessible','Technique','Lifestyle','Écolo'],v=>tn=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Copywriter e-commerce. Fiche pour "${f1.el.value.trim()}" sur ${pl}, ton "${tn}". Titre 80 car, 5 bullets, description 150 mots, 5 mots-clés SEO. Produit: ${f2.el.value.trim()}`,btn,rw,pw,t.id);return w;}
+function buildBioGenerator(t){let pl='LinkedIn',st='Pro';const w=document.createElement('div');w.className='form-stack';const g=document.createElement('div');g.className='g2';const f1=mkField('Ton métier','input','Ex: Designer freelance…');g.appendChild(f1.wrap);const f2=mkField('Ta valeur unique','input','Ex: je rends le complexe simple…');g.appendChild(f2.wrap);w.appendChild(g);const f3=mkField('Accomplissements','input','Ex: 5 ans, 50+ clients…');w.appendChild(f3.wrap);const c1=mkChips('Plateforme',['LinkedIn','Twitter/X','Instagram','Site perso','GitHub'],v=>pl=v);w.appendChild(c1.wrap);const c2=mkChips('Style',['Pro','Créatif','Humour','Minimaliste','Inspirant'],v=>st=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Personal branding. 3 bios ${pl} style "${st}": métier ${f1.el.value.trim()}, valeur ${f2.el.value.trim()}, résultats ${f3.el.value.trim()}. Max 3 lignes. Sépare par ---`,btn,rw,pw,t.id);return w;}
+function buildYoutubeScript(t){let dr='5 min',st='Éducatif';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Sujet','input','Ex: Comment gagner de l\'argent en ligne…');w.appendChild(f1.wrap);const f2=mkField('Ta cible','input','Ex: Jeunes 18-25 ans…');w.appendChild(f2.wrap);const c1=mkChips('Durée',['2 min','5 min','10 min','15 min+'],v=>dr=v);w.appendChild(c1.wrap);const c2=mkChips('Style',['Éducatif','Storytelling','Polémique','Tutoriel','Vlog'],v=>st=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`YouTuber expert. Script "${st}" ~${dr}. Sujet: ${f1.el.value.trim()}. Cible: ${f2.el.value.trim()}. [HOOK 30s][INTRO][CORPS 3-4 points][CTA][OUTRO]`,btn,rw,pw,t.id);return w;}
+function buildCVBullets(t){let jt='CDI',lv='Junior';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Ton poste','input','Ex: Dev Frontend React…');w.appendChild(f1.wrap);const f2=mkField('Missions brutes','textarea','Ex: j\'ai géré l\'équipe, créé le site…',4);w.appendChild(f2.wrap);const c1=mkChips('Type',['CDI','Stage','Alternance','Freelance'],v=>jt=v);w.appendChild(c1.wrap);const c2=mkChips('Niveau',['Junior','Mid-level','Senior','Lead'],v=>lv=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Expert RH. 5 bullet points CV pour ${jt} niveau ${lv}, poste ${f1.el.value.trim()}. Verbe d'action + chiffre + contexte. Missions: ${f2.el.value.trim()}`,btn,rw,pw,t.id);return w;}
+function buildBusinessNames(t){let st='Moderne',tp='Startup';const w=document.createElement('div');w.className='form-stack';const g=document.createElement('div');g.className='g2';const f1=mkField('Ton secteur','input','Ex: tech, food, mode…');g.appendChild(f1.wrap);const f2=mkField('Mots-clés','input','Ex: rapide, naturel, premium…');g.appendChild(f2.wrap);w.appendChild(g);const f3=mkField('Ton audience','input','Ex: femmes 25-40 ans…');w.appendChild(f3.wrap);const c1=mkChips('Style',['Moderne','Classique','Fun','Mystérieux','Minimaliste'],v=>st=v);w.appendChild(c1.wrap);const c2=mkChips('Type',['Startup','E-commerce','Service','App','Marque perso'],v=>tp=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Expert branding. 10 noms pour ${tp} style "${st}", secteur "${f1.el.value.trim()}". Audience: ${f3.el.value.trim()}. Mots-clés: ${f2.el.value.trim()}. Nom + pourquoi + dispo .com.`,btn,rw,pw,t.id);return w;}
+function buildAdCopy(t){let pl='Facebook Ads',ob='Conversion';const w=document.createElement('div');w.className='form-stack';const g=document.createElement('div');g.className='g2';const f1=mkField('Produit / service','input','Ex: Formation dropshipping…');g.appendChild(f1.wrap);const f2=mkField('Prix / offre','input','Ex: 97€ · Accès à vie…');g.appendChild(f2.wrap);w.appendChild(g);const f3=mkField('Problème résolu','input','Ex: trouver des fournisseurs fiables…');w.appendChild(f3.wrap);const c1=mkChips('Plateforme',['Facebook Ads','Google Ads','TikTok Ads','Instagram Ads'],v=>pl=v);w.appendChild(c1.wrap);const c2=mkChips('Objectif',['Conversion','Notoriété','Trafic','Lead'],v=>ob=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Growth marketer. 3 variantes annonce ${pl}, objectif ${ob}. Produit: ${f1.el.value.trim()}. Offre: ${f2.el.value.trim()}. Problème: ${f3.el.value.trim()}. Headline 30 car + Description 90 car + CTA. Sépare par ---`,btn,rw,pw,t.id);return w;}
+function buildMeetingSummarizer(t){let ol='Français',fm='Bullet points';const w=document.createElement('div');w.className='form-stack';const f1=mkField('Notes de réunion','textarea','Tout ce qui a été dit, même en vrac…',7);w.appendChild(f1.wrap);const f2=mkField('Participants (optionnel)','input','Ex: Tom (PM), Sarah (dev)…');w.appendChild(f2.wrap);const c1=mkChips('Format',['Bullet points','Paragraphes','Tableau actions','Slack message'],v=>fm=v);w.appendChild(c1.wrap);const c2=mkChips('Langue',['Français','English','Español'],v=>ol=v);w.appendChild(c2.wrap);const btn=mkGenBtn(t);w.appendChild(btn);const rw=mkResult(t);w.appendChild(rw.wrap);const pw=mkPaywall();w.appendChild(pw);btn.onclick=()=>callAI(`Expert management. Compte-rendu en ${ol} format "${fm}". 📋 Résumé, ✅ Décisions, 🎯 Actions, ⏭️ Prochaines étapes. Participants: ${f2.el.value.trim()||'non précisés'}.\n\nNotes:\n${f1.el.value.trim()}`,btn,rw,pw,t.id);return w;}
+
+function copyRes(btn){const body=btn.closest('.result-hd').nextElementSibling;navigator.clipboard.writeText(body.textContent).then(()=>{const o=btn.textContent;btn.textContent='✅';setTimeout(()=>btn.textContent=o,1500);});}
+function regenRes(btn){const genBtn=btn.closest('.tool-modal').querySelector('.gen-btn');if(genBtn?._lastPrompt)callAI(genBtn._lastPrompt,genBtn,genBtn._rw,genBtn._pw,genBtn._toolId);}
+function openPricing(){selPlanVal=null;selSoloTool=null;['s','b','u'].forEach(p=>document.getElementById('pc-'+p).classList.remove('sel'));document.getElementById('solo-picker').style.display='none';document.getElementById('confirm-btn').disabled=true;document.getElementById('confirm-btn').textContent='Activer le plan';renderSoloPicker();document.getElementById('pricing-overlay').classList.add('open');document.body.style.overflow='hidden';}
+function selPlan(plan){selPlanVal=plan;['s','b','u'].forEach(p=>document.getElementById('pc-'+p).classList.remove('sel'));document.getElementById('pc-'+{solo:'s',boost:'b',unlimited:'u'}[plan]).classList.add('sel');document.getElementById('solo-picker').style.display=plan==='solo'?'block':'none';if(plan!=='solo')selSoloTool=null;updateConfirm();}
+function renderSoloPicker(){const grid=document.getElementById('sp-grid');grid.innerHTML='';TOOLS.forEach(tool=>{const item=document.createElement('div');item.className='sp-item'+(selSoloTool===tool.id?' on':'');item.innerHTML=`<span>${tool.icon}</span><span>${tool.name}</span>`;item.onclick=()=>{grid.querySelectorAll('.sp-item').forEach(x=>x.classList.remove('on'));item.classList.add('on');selSoloTool=tool.id;updateConfirm();};grid.appendChild(item);});}
+function updateConfirm(){const btn=document.getElementById('confirm-btn');if(!selPlanVal){btn.disabled=true;btn.textContent='Activer le plan';return;}if(selPlanVal==='solo'&&!selSoloTool){btn.disabled=true;btn.textContent='Choisis un outil →';return;}btn.disabled=false;btn.textContent={solo:'Payer Solo — €4/mois',boost:'Payer Boost — €12/mois',unlimited:'Payer Unlimited — €24/mois'}[selPlanVal];}
+function confirmPlan(){
+  if(!selPlanVal) return;
+  if(STRIPE_LINKS[selPlanVal].includes('REMPLACE')){
+    alert('⚠️ Ouvre ai-saas-hub.html et remplace les liens Stripe dans STRIPE_LINKS en haut du script.');
+    return;
+  }
+  window.open(STRIPE_LINKS[selPlanVal], '_blank');
+  closeOv('pricing-overlay');
+}
+function closeOv(id){document.getElementById(id).classList.remove('open');document.body.style.overflow='';}
+function closeBg(e,id){if(e.target===document.getElementById(id))closeOv(id);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')['tool-overlay','pricing-overlay','user-overlay'].forEach(closeOv);});
+</script>
+</body>
+</html>
